@@ -1,0 +1,25 @@
+services:
+  # Builds bronze -> silver -> gold. First `up` downloads ~100MB of raw Parquet
+  # into ./data, then materializes the Delta tables + DuckDB warehouse.
+  lakehouse:
+    build: .
+    image: nyc-lakehouse:latest
+    environment:
+      # Keep the demo fast; unset to process the full ~3M rows/month.
+      NYC_SAMPLE_ROWS: "250000"
+      NYC_SPARK_MEMORY: "3g"
+    volumes:
+      - ./data:/data
+
+  # Optional: serve the gold marts. Run after `lakehouse` has finished a build.
+  dashboard:
+    build: .
+    image: nyc-lakehouse:latest
+    command: >
+      python -m streamlit run dashboard/app.py
+      --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/data
+    profiles: ["serve"]

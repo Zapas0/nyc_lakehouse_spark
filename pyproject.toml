@@ -1,0 +1,20 @@
+[project]
+name = "nyc-lakehouse"
+version = "0.2.0"
+description = "NYC TLC medallion lakehouse: dlt ingestion + PySpark bronze/silver/gold + DuckDB serving"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+# Long SQL strings and log-format lines are clearer left intact.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
